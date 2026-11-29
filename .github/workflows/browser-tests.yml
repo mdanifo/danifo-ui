@@ -37,10 +37,8 @@ on:
           !**/node_modules/**
       runner:
         description: >-
-          Where the container runs; a self-hosted runner needs Docker. The image is Ubuntu
-          24.04 (noble) and setup-python reuses the host's Python build, which links the
-          host's OpenSSL, so a hosted runner must be 24.04 too. "ubuntu-latest" is therefore
-          run as ubuntu-24.04: on 26.04 the host's Python cannot import ssl inside noble.
+          Where the container runs; a self-hosted runner needs Docker. "ubuntu-latest" is
+          run as ubuntu-24.04, the release the image (noble) is built on.
         type: string
         default: ubuntu-24.04
 
@@ -72,7 +70,6 @@ jobs:
   browser:
     name: Browser tests
     needs: version
-    # The image's Ubuntu release and the host's must match (see `runner` above).
     runs-on: ${{ inputs.runner == 'ubuntu-latest' && 'ubuntu-24.04' || inputs.runner }}
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.version.outputs.playwright }}-noble
@@ -80,6 +77,12 @@ jobs:
     env:
       CI: "1"
       PLAYWRIGHT_VERSION: ${{ needs.version.outputs.playwright }}
+      # A tool cache of the container's own. The runner mounts its tool cache
+      # at /__t, and a Python that setup-python installed there for a job on
+      # the host links the host's OpenSSL: a 26.04 host's build needs OpenSSL
+      # 3.3, noble has 3.0, so inside the image `ssl` fails to import and pip
+      # cannot reach PyPI. Builds for noble go in their own folder instead.
+      AGENT_TOOLSDIRECTORY: /__t/playwright-noble
     defaults:
       run:
         shell: bash
