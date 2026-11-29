@@ -206,7 +206,7 @@ does. A Playwright app's whole job is:
 
 ```yaml
 browser:
-  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.5.1
+  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.5.2
   with:
     working-directory: frontend
 ```
@@ -219,7 +219,7 @@ and installs the same one:
 
 ```yaml
 browser:
-  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.5.1
+  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.5.2
   with:
     playwright-version: "1.64.1"
     python-version: "3.12"
@@ -236,7 +236,10 @@ workflow passes no secrets. Failures upload `playwright-report` and
 Call pip as `python -m pip`: the `pip` script that `setup-python` provides does
 not run in a container. The default host is `ubuntu-24.04`, the release the
 image is built on; `runner` changes it, but `ubuntu-latest` is still run as
-`ubuntu-24.04`. A self-hosted runner needs Docker. Everything in the container
+`ubuntu-24.04`. Both jobs (the version lookup and the tests) run on that
+host, so with `runner: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}` a
+self-hosted repo uses no GitHub-hosted minutes. A self-hosted runner needs
+Docker and `node` on the host. Everything in the container
 runs as root, so the job ends by handing the runner's work directory back to
 its owner; otherwise the runner's next job outside a container could not
 delete the checkout.
