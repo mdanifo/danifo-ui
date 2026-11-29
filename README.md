@@ -206,7 +206,7 @@ does. A Playwright app's whole job is:
 
 ```yaml
 browser:
-  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.5.2
+  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.5.3
   with:
     working-directory: frontend
 ```
@@ -219,7 +219,7 @@ and installs the same one:
 
 ```yaml
 browser:
-  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.5.2
+  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.5.3
   with:
     playwright-version: "1.64.1"
     python-version: "3.12"
@@ -239,7 +239,10 @@ image is built on; `runner` changes it, but `ubuntu-latest` is still run as
 `ubuntu-24.04`. Both jobs (the version lookup and the tests) run on that
 host, so with `runner: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}` a
 self-hosted repo uses no GitHub-hosted minutes. A self-hosted runner needs
-Docker and `node` on the host. Everything in the container
+Docker and `node` on the host. The container keeps its own tool cache
+(`playwright-noble` inside the runner's), so a Python that `setup-python`
+built for the host, whose OpenSSL may be newer than noble's, is never reused
+inside it. Everything in the container
 runs as root, so the job ends by handing the runner's work directory back to
 its owner; otherwise the runner's next job outside a container could not
 delete the checkout.
