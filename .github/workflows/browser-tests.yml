@@ -50,7 +50,11 @@ permissions:
 jobs:
   version:
     name: Playwright version
-    runs-on: ubuntu-latest
+    # Same host as the tests, so a caller on a self-hosted runner spends no
+    # GitHub-hosted minutes at all. Runs on the host, not in a container: it
+    # needs only git and node, which hosted images and the self-hosted runners
+    # both have.
+    runs-on: ${{ inputs.runner == 'ubuntu-latest' && 'ubuntu-24.04' || inputs.runner }}
     outputs:
       playwright: ${{ steps.read.outputs.playwright }}
     steps:
