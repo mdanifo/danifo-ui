@@ -17,7 +17,7 @@ pieces the apps had each written for themselves.
 Pin a release. The tarball attached to each GitHub Release is prebuilt:
 
 ```bash
-npm i https://github.com/mdanifo/danifo-ui/releases/download/v0.5.1/danifo-ui-0.5.1.tgz
+npm i https://github.com/mdanifo/danifo-ui/releases/download/v0.6.0/danifo-ui-0.6.0.tgz
 ```
 
 The git tag works too, but then `prepare` runs `vite build` on each install
@@ -25,7 +25,7 @@ of the app, with this repo's devDependencies along for the ride (Playwright
 alone is about 19 MB):
 
 ```bash
-npm i github:mdanifo/danifo-ui#v0.5.1
+npm i github:mdanifo/danifo-ui#v0.6.0
 ```
 
 Do not point an app at `#main`: a library change would then ship with the
@@ -52,6 +52,19 @@ initTheme(); // paints the stored choice, then follows the OS while it is "syste
 ```
 
 `<ThemeToggle />` is a small select for `headerActions`.
+
+### Dark mode
+
+Bootstrap's dark mode keeps each theme colour as it is, which on the dark
+surface is under 4.5:1 for text in every accent the apps use. In dark mode the
+base switches `.text-*`, `.link-*`, the outline buttons and `--bs-<colour>`
+to Bootstrap's `$<colour>-text-emphasis-dark` (a 40% tint, 6 to 8:1), for
+primary, secondary, success, warning and danger. Fills keep the full colour:
+`--bs-<colour>-rgb`, `.bg-*`, `.text-bg-*` and the filled buttons, so white
+text on them stays legible. An app with its own dark accent sets
+`$primary-text-emphasis-dark` before the import, in place of overriding
+`--bs-primary` under `[data-bs-theme="dark"]`. `color-scheme` follows
+`data-bs-theme`, so date and time fields draw their icons for the theme.
 
 ### Fonts
 
@@ -106,7 +119,7 @@ import { AppShell, ThemeToggle } from "@danifo/ui";
 The props that matter:
 
 - `brand`, `brandSub` (default `danifo.dev`), `brandImage` (a URL, `{ src, alt, width, height }`, or an element).
-- `homeHref`: the brand is a link home at any width. Do not render it as plain text. `brandAriaLabel` replaces the default accessible name, `${brand} home` (say, `"Finance, danifo.dev, home"`).
+- `homeHref`: the brand is a link home at any width. Do not render it as plain text. The default accessible name says what the link shows, then where it goes: `"Finance, danifo.dev, home"` from `brand` and `brandSub`. `brandAriaLabel` replaces it; keep the visible words in it, in order, so speech control can say them.
 - `renderBrandLink`: for react-router. It receives `{ className, children, href, "aria-label" }`; return a `NavLink` built from them.
 - `renderNav(close)`: the links for all pages. Call `close` when one is chosen.
 - `routeKey`: the drawer closes when it changes (back button, deep link).
@@ -133,6 +146,12 @@ gives it a small framed glyph:
   Budget
 </a>
 ```
+
+## Tables
+
+`DataTable` scrolls inside its own box, sideways on a phone and down past
+`maxHeight`. The box takes keyboard focus so it can be scrolled without a
+mouse; `label` (say, `"Accounts"`) names it as a region for screen readers.
 
 ## KPIs
 
@@ -195,6 +214,9 @@ starts closed at any width and its hidden links cannot take focus; nothing
 scrolls sideways at 390px (tables scroll inside `.table-responsive`); the
 brand goes home; light is white and dark follows the OS until a choice is
 made; a money range, and a KPI figure inside a `Panel`, stay on one line.
+`e2e/a11y.spec.js` runs axe's WCAG 2.2 A and AA rules over the demo pages in
+both themes, at both widths, so a colour that reads in light but not in dark
+fails the build.
 CI runs all of it on each push and pull request.
 
 ## Browser tests in CI
@@ -206,7 +228,7 @@ does. A Playwright app's whole job is:
 
 ```yaml
 browser:
-  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.5.3
+  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.6.0
   with:
     working-directory: frontend
 ```
@@ -219,7 +241,7 @@ and installs the same one:
 
 ```yaml
 browser:
-  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.5.3
+  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.6.0
   with:
     playwright-version: "1.64.1"
     python-version: "3.12"

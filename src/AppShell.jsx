@@ -101,7 +101,10 @@ export default function AppShell({
     return () => query.removeEventListener("change", onChange);
   }, [sidebar]);
 
-  const homeLabel = brandAriaLabel ?? `${brand} home`;
+  // The name says everything the link shows, then where it goes. A brand that
+  // is not plain text (an element) names itself from its content instead.
+  const homeLabel =
+    brandAriaLabel ?? (typeof brand === "string" ? [brand, brandSub, "home"].filter(Boolean).join(", ") : undefined);
 
   let image = null;
   if (typeof brandImage === "string" && brandImage) {
@@ -125,6 +128,9 @@ export default function AppShell({
       {image}
       <span className="dui-brand-text d-flex flex-column">
         <span className="fw-bold lh-sm">{brand}</span>
+        {/* Between the lines, so the text reads "Finance danifo.dev", not
+            "Financedanifo.dev"; a flex column does not draw it. */}
+        {brandSub ? " " : null}
         {brandSub ? (
           <span className="dui-brand-sub text-uppercase text-body-secondary">{brandSub}</span>
         ) : null}

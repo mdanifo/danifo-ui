@@ -72,3 +72,19 @@ test.describe("theme", () => {
     expect(await stored(page, "danifo:theme")).toBeNull();
   });
 });
+
+test("native controls follow the theme: color-scheme is dark on a dark page", async ({ page }) => {
+  // A date or time field draws its icon by color-scheme; light on dark hides it.
+  const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/#/drawer/home");
+  await expect(heading(page)).toBeVisible();
+  expect(await scheme()).toBe("light");
+  await select(page).selectOption("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-bs-theme", "dark");
+  expect(await scheme()).toBe("dark");
+  // And light again on a light choice while the OS is dark.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await select(page).selectOption("light");
+  expect(await scheme()).toBe("light");
+});

@@ -80,9 +80,19 @@ export function Kpi({ label, value, tone, hint, delta, deltaGoodWhen = "down", s
   );
 }
 
-export function DataTable({ children, className = "", maxHeight }) {
+/**
+ * A table that scrolls inside its own box. The box takes focus so a keyboard
+ * can scroll it too; `label` names it for screen readers (say, "Accounts").
+ */
+export function DataTable({ children, className = "", maxHeight, label }) {
   return (
-    <div className="table-responsive" style={maxHeight ? { maxHeight, overflowY: "auto" } : undefined}>
+    <div
+      className="table-responsive"
+      style={maxHeight ? { maxHeight, overflowY: "auto" } : undefined}
+      tabIndex={0}
+      role={label ? "region" : undefined}
+      aria-label={label}
+    >
       <Table size="sm" hover className={`align-middle mb-0 ${className}`}>
         {children}
       </Table>

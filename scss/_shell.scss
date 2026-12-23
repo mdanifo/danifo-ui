@@ -9,7 +9,9 @@ html {
 // Bootstrap sets color-scheme for dark only. Say light too, so native controls
 // and scrollbars follow the app's choice rather than the OS, and so light-dark()
 // in an app's own tokens resolves by data-bs-theme.
-:root,
+// Not plain `:root`: that ties Bootstrap's `[data-bs-theme="dark"]` and, coming
+// later, would keep a dark page's controls light.
+:root:not([data-bs-theme="dark"]),
 [data-bs-theme="light"] {
   color-scheme: light;
 }

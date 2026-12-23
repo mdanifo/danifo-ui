@@ -1,0 +1,43 @@
+// Accent colours for text and outlines on the dark surfaces.
+//
+// Bootstrap's dark mode redefines the subtle backgrounds, the emphasis text
+// and the link colour, but keeps each theme colour itself, and it bakes those
+// into `.text-*`, `.link-*` and the outline buttons. On $body-bg-dark that is
+// below 4.5:1 for every accent the apps use: #2563eb and #1c7c54 3.6, danger
+// 3.1, success 4.1. In dark mode those take Bootstrap's own
+// `$<colour>-text-emphasis-dark` instead (a 40% tint, 6 to 8:1 on the dark
+// surfaces), which an app can set before the import like any other variable.
+//
+// `--bs-<colour>` follows, so an app's own `color: var(--bs-primary)` reads on
+// dark too. `--bs-<colour>-rgb` keeps the full colour: it is what fills use
+// (`.bg-*`, `.text-bg-*`), and white text stays legible on those. Filled
+// buttons are unchanged for the same reason.
+
+$dui-dark-accents: (
+  "primary": $primary-text-emphasis-dark,
+  "secondary": $secondary-text-emphasis-dark,
+  "success": $success-text-emphasis-dark,
+  "warning": $warning-text-emphasis-dark,
+  "danger": $danger-text-emphasis-dark,
+) !default;
+
+@include color-mode(dark) {
+  @each $name, $accent in $dui-dark-accents {
+    --bs-#{$name}: #{$accent};
+
+    // Same specificity as Bootstrap's `.link-*:hover`, and later, so this
+    // holds in every state.
+    .text-#{$name} {
+      color: RGBA(#{to-rgb($accent)}, var(--bs-text-opacity, 1)) !important;
+    }
+
+    .link-#{$name} {
+      color: RGBA(#{to-rgb($accent)}, var(--bs-link-opacity, 1)) !important;
+      text-decoration-color: RGBA(#{to-rgb($accent)}, var(--bs-link-underline-opacity, 1)) !important;
+    }
+
+    .btn-outline-#{$name} {
+      @include button-outline-variant($accent);
+    }
+  }
+}

@@ -7,7 +7,7 @@ export const DESKTOP = { viewport: { width: 1280, height: 800 } };
 export const drawer = (page) => page.locator("#primary-nav");
 export const hamburger = (page) => page.locator("button.menu-button");
 export const backdrop = (page) => page.locator(".offcanvas-backdrop");
-export const homeLink = (page) => page.getByRole("link", { name: "Danifo UI demo, home" });
+export const homeLink = (page) => page.getByRole("link", { name: "Danifo UI, demo, home" });
 export const heading = (page) => page.getByRole("heading", { level: 1 });
 
 export async function expectDrawerClosed(page) {
