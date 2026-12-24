@@ -11,13 +11,19 @@ concurrency:
 
 jobs:
   test:
-    name: Unit, build, package
+    name: Unit, build, package (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The Node versions the apps build with: 22 and 24.
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: ${{ matrix.node }}
           cache: npm
       # --ignore-scripts skips `prepare` (a vite build); the build step below does it once.
       - run: npm ci --ignore-scripts
