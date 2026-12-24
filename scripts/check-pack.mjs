@@ -14,6 +14,7 @@ const required = [
   "scss/_base.scss",
   "scss/_shell.scss",
   "scss/_charts.scss",
+  "scss/_dark.scss",
   "scss/_fonts.scss",
   "fonts/README.md",
   "fonts/OFL.txt",

@@ -9,6 +9,8 @@ import {
   Kpis,
   PageHeader,
   Panel,
+  PanelHeading,
+  Skeleton,
   num,
   usd,
   usd0,
@@ -107,7 +109,7 @@ export function ComponentsPage() {
         lede="Everything an app gets from @danifo/ui, on the real theme."
       />
       <Panel eyebrow="Ledger" extra={<DeltaBadge pct={12.4} />} id="ledger">
-        <DataTable maxHeight={260} className="demo-ledger">
+        <DataTable maxHeight={260} className="demo-ledger" label="Ledger">
           <thead>
             <tr>
               <th>Account</th>
@@ -149,6 +151,21 @@ export function ComponentsPage() {
           extra={<DeltaBadge pct={null} />}
         />
       </Panel>
+      <Panel eyebrow={<PanelHeading>Accents</PanelHeading>} id="accents">
+        <p className="mb-2">
+          Text in the accent and status colours: <span className="text-primary">primary</span>,{" "}
+          <span className="text-success">up 3%</span>, <span className="text-danger">over by $40</span>,{" "}
+          <span className="text-warning">due soon</span>, <a href="#accents" className="link-primary">a link</a>.
+        </p>
+        <div className="d-flex flex-wrap gap-2" data-testid="buttons">
+          <button type="button" className="btn btn-primary">Save</button>
+          <button type="button" className="btn btn-outline-primary">Edit</button>
+          <button type="button" className="btn btn-outline-secondary">Cancel</button>
+          <button type="button" className="btn btn-outline-success">Mark paid</button>
+          <button type="button" className="btn btn-outline-danger">Delete</button>
+          <button type="button" className="btn btn-danger">Remove all</button>
+        </div>
+      </Panel>
       <Panel eyebrow="Chart palette" extra={<span className="small">assign in order, never cycle</span>}>
         <div className="d-flex flex-wrap gap-3" data-testid="palette">
           {SERIES.map((name, i) => (
@@ -168,6 +185,7 @@ export function ComponentsPage() {
         <CenterState title="Loading" loading>
           Reading the ledger...
         </CenterState>
+        <Skeleton lines={3} />
         <CenterState title="Failed" error>
           Could not reach the API.
         </CenterState>

@@ -190,6 +190,18 @@ describe("DataTable / Foot / num / toneClass", () => {
     );
     const wrap = document.querySelector(".table-responsive");
     expect(wrap).not.toHaveAttribute("style");
+    // A keyboard can scroll it; with no label it is not a named region.
+    expect(wrap).toHaveAttribute("tabindex", "0");
+    expect(wrap).not.toHaveAttribute("role");
+  });
+
+  it("names the scroll box as a region when given a label", () => {
+    render(
+      <DataTable label="Accounts">
+        <tbody />
+      </DataTable>,
+    );
+    expect(screen.getByRole("region", { name: "Accounts" })).toHaveClass("table-responsive");
   });
 
   it("renders a foot note", () => {

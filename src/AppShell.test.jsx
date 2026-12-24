@@ -36,7 +36,7 @@ describe("AppShell", () => {
     const end = header.querySelector(".dui-header-end");
     expect(end).toHaveClass("ms-auto");
     expect(end.lastElementChild).toHaveClass("menu-button");
-    expect(screen.getByRole("link", { name: "Finance home" })).toHaveAttribute("href", "#budget");
+    expect(screen.getByRole("link", { name: "Finance, danifo.dev, home" })).toHaveAttribute("href", "#budget");
   });
 
   it("puts the header actions in the right-side cluster, before the hamburger", () => {
@@ -70,14 +70,14 @@ describe("AppShell", () => {
         <p>page</p>
       </AppShell>,
     );
-    const home = screen.getByRole("link", { name: "Jobs home" });
+    const home = screen.getByRole("link", { name: "Jobs, danifo.dev, home" });
     expect(home).toHaveAttribute("href", "/overview");
     expect(home.querySelector("img.dui-brand-image")).toHaveAttribute("src", "/logo.svg");
   });
 
   it("takes the logo as a URL, a descriptor with size and alt, or an element", () => {
     const { rerender } = render(<Harness brandImage="/mark.svg" />);
-    let home = screen.getByRole("link", { name: "Finance home" });
+    let home = screen.getByRole("link", { name: "Finance, danifo.dev, home" });
     let img = home.querySelector("img.dui-brand-image");
     expect(img).toHaveAttribute("src", "/mark.svg");
     expect(img).toHaveAttribute("alt", "");
@@ -89,15 +89,15 @@ describe("AppShell", () => {
     expect(img).toHaveAttribute("height", "28");
 
     rerender(<Harness brandImage={{ src: "/mark.png" }} />);
-    expect(screen.getByRole("link", { name: "Finance home" }).querySelector("img")).toHaveAttribute("alt", "");
+    expect(screen.getByRole("link", { name: "Finance, danifo.dev, home" }).querySelector("img")).toHaveAttribute("alt", "");
 
     rerender(<Harness brandImage={<svg data-testid="inline-logo" />} />);
-    home = screen.getByRole("link", { name: "Finance home" });
+    home = screen.getByRole("link", { name: "Finance, danifo.dev, home" });
     expect(home).toContainElement(screen.getByTestId("inline-logo"));
     expect(home.querySelector("img")).toBeNull();
 
     rerender(<Harness brandImage="" />);
-    home = screen.getByRole("link", { name: "Finance home" });
+    home = screen.getByRole("link", { name: "Finance, danifo.dev, home" });
     expect(home.querySelector("img")).toBeNull();
     expect(home).toHaveClass("flex-column");
     expect(home).not.toHaveClass("flex-row");
@@ -107,18 +107,18 @@ describe("AppShell", () => {
     render(
       <AppShell
         brand="Finance"
-        brandAriaLabel="Finance, danifo.dev, home"
+        brandAriaLabel="Finance danifo.dev, back to the planner"
         homeHref="#budget/planner"
         renderNav={() => null}
       >
         <p>page</p>
       </AppShell>,
     );
-    expect(screen.getByRole("link", { name: "Finance, danifo.dev, home" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Finance danifo.dev, back to the planner" })).toHaveAttribute(
       "href",
       "#budget/planner",
     );
-    expect(screen.queryByRole("link", { name: "Finance home" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Finance, danifo.dev, home" })).toBeNull();
   });
 
   it("passes href and aria-label into renderBrandLink for react-router apps", () => {
@@ -134,7 +134,7 @@ describe("AppShell", () => {
         <p>page</p>
       </AppShell>,
     );
-    const home = screen.getByRole("link", { name: "Workout home" });
+    const home = screen.getByRole("link", { name: "Workout, danifo.dev, home" });
     expect(home).toHaveAttribute("href", "/schedules");
     expect(home).toHaveClass("navbar-brand", "dui-brand-link");
     expect(home).toHaveTextContent("Workout");
@@ -154,11 +154,28 @@ describe("AppShell", () => {
         <p>page</p>
       </AppShell>,
     );
-    const home = screen.getByRole("link", { name: "Workout home" });
+    const home = screen.getByRole("link", { name: "Workout, danifo.dev, home" });
     expect(home.querySelector(".dui-brand-text .fw-bold")).toHaveTextContent("Workout");
     expect(home.querySelector(".dui-brand-sub")).toHaveTextContent("danifo.dev");
     expect(home.querySelector("img.dui-brand-image")).toHaveAttribute("src", "/logo.svg");
     expect(home).toHaveClass("flex-row", "align-items-center");
+  });
+
+  it("leaves out an empty brandSub from the name, and names an element brand by its content", () => {
+    const { unmount } = render(
+      <AppShell brand="Watch" brandSub={null} renderNav={() => null}>
+        <p>page</p>
+      </AppShell>,
+    );
+    expect(screen.getByRole("link", { name: "Watch, home" })).toBeInTheDocument();
+    unmount();
+    render(
+      <AppShell brand={<em>Watch</em>} renderNav={() => null}>
+        <p>page</p>
+      </AppShell>,
+    );
+    const home = screen.getByRole("link", { name: "Watch danifo.dev" });
+    expect(home).not.toHaveAttribute("aria-label");
   });
 
   it("links home to the site root unless told otherwise", () => {
@@ -167,7 +184,7 @@ describe("AppShell", () => {
         <p>page</p>
       </AppShell>,
     );
-    expect(screen.getByRole("link", { name: "Watch home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Watch, danifo.dev, home" })).toHaveAttribute("href", "/");
   });
 
   it("opens on the hamburger and closes on a choice, Escape, a click outside, and the close button", async () => {
