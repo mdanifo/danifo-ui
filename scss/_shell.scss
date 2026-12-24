@@ -1,3 +1,5 @@
+@use "sass:map";
+
 // Rules for the AppShell component that Bootstrap has no utility for.
 
 // Clip a transformed drawer that would otherwise widen the page. `clip` does
@@ -147,7 +149,7 @@ html {
   width: auto;
 }
 
-@each $breakpoint in map-keys($grid-breakpoints) {
+@each $breakpoint in map.keys($grid-breakpoints) {
   @include media-breakpoint-up($breakpoint) {
     $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
     @for $i from 1 through $grid-row-columns {

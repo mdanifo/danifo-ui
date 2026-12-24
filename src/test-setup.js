@@ -1,12 +1,17 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
 import { DEFAULT_THEME_STORAGE_KEY, configureTheme } from "./theme.js";
 
 const hasDOM = typeof window !== "undefined";
 
-// jsdom does not implement matchMedia. Shared with the theme watcher so a test
-// can flip the color scheme and notify listeners.
+// Render as the apps do, under StrictMode: effects mount, clean up and mount
+// again, so a missing cleanup fails here rather than in an app.
+configure({ reactStrictMode: true });
+
+// jsdom's own matchMedia answers for a fixed 1024x768 screen and cannot be told
+// the OS turned dark. This one can: shared with the theme watcher so a test can
+// flip the color scheme or the lg breakpoint and notify listeners.
 const mediaListeners = new Map();
 
 function mediaMatches(query) {

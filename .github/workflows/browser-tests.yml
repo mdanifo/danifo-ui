@@ -35,6 +35,10 @@ on:
           **/playwright-report
           **/test-results
           !**/node_modules/**
+      timeout-minutes:
+        description: How long the tests may run before the job is stopped. GitHub's default is six hours, which a hung browser would hold a single self-hosted runner for.
+        type: number
+        default: 30
       runner:
         description: >-
           Where the container runs; a self-hosted runner needs Docker. "ubuntu-latest" is
@@ -71,6 +75,7 @@ jobs:
     name: Browser tests
     needs: version
     runs-on: ${{ inputs.runner == 'ubuntu-latest' && 'ubuntu-24.04' || inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.version.outputs.playwright }}-noble
       options: --ipc=host
@@ -96,8 +101,26 @@ jobs:
         if: inputs.python-version != ''
         with:
           python-version: ${{ inputs.python-version }}
+      # The container's npm cache (/github/home/.npm) starts empty in every job,
+      # so without this each run fetched every package again, a release tarball
+      # from GitHub included: a 504 from GitHub's download host failed the
+      # install. Restore and save are separate steps, not actions/cache with its
+      # post step, so the save runs before the hand-back below and leaves
+      # nothing behind that is root's.
+      - id: npm-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.npm
+          key: browser-npm-${{ runner.os }}-${{ hashFiles(format('{0}/**/package-lock.json', inputs.working-directory)) }}
+          restore-keys: browser-npm-${{ runner.os }}-
       - name: Set up
+        id: setup
         run: ${{ inputs.setup }}
+      - uses: actions/cache/save@v6
+        if: steps.setup.outcome == 'success' && steps.npm-cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/.npm
+          key: ${{ steps.npm-cache.outputs.cache-primary-key }}
       - name: Run the tests
         run: ${{ inputs.test }}
       - uses: actions/upload-artifact@v7

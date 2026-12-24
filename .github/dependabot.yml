@@ -1,0 +1,26 @@
+# Monthly, grouped, so the library's own tooling stays current without a PR a
+# day. Security updates arrive on their own regardless of this schedule.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      dev-minor-and-patch:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # Sass 2 removed the global colour functions Bootstrap 5.3 still calls
+      # (red(), green(), blue()): Bootstrap 5.3.9 does not compile on it. Stay on
+      # Sass 1 until Bootstrap ships a release that does.
+      - dependency-name: sass
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

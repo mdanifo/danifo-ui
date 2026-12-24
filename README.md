@@ -197,8 +197,8 @@ small chart under the figure, hidden from assistive tech.
 ## Develop
 
 ```bash
-npm ci
-npm test               # unit and component tests (Vitest, jsdom)
+npm ci                 # Node 22.12 or later; CI runs 22 and 24
+npm test               # unit and component tests (Vitest, jsdom, under StrictMode)
 npm run test:coverage  # the same, failing under 100% on src/
 npm run test:e2e       # Playwright against the demo, Chromium at 390px and 1280px (once: npx playwright install chromium)
 npm run demo           # the demo app at http://localhost:5173
@@ -250,6 +250,19 @@ browser:
       npm --prefix frontend run build
       python -m pip install -r requirements.txt "playwright==$PLAYWRIGHT_VERSION"
     test: python -m pytest tests/browser -q
+```
+
+The container's npm cache is kept between runs, keyed on the lockfile, so a
+run downloads only what changed (a GitHub 504 for a release tarball no longer
+fails the install). `timeout-minutes` (default 30) stops a hung run long
+before GitHub's six hours, which would hold a single self-hosted runner. A
+caller whose pushes queue behind each other on one runner can let a newer push
+cancel the run in flight:
+
+```yaml
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 ```
 
 Tests run against a local build with fake data, never a live site, and the
