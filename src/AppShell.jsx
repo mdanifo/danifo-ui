@@ -51,7 +51,13 @@ export default function AppShell({
   const sidebar = layout === "sidebar";
   const hasTabs = typeof renderTabs === "function";
 
-  useEffect(() => setOpen(false), [routeKey]);
+  // A new route closes the drawer. Adjusted during render rather than in an
+  // effect, so the closed drawer is in the same commit as the new page.
+  const [shownRoute, setShownRoute] = useState(routeKey);
+  if (routeKey !== shownRoute) {
+    setShownRoute(routeKey);
+    setOpen(false);
+  }
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (event) => {
@@ -169,7 +175,15 @@ export default function AppShell({
 
   return (
     <div className={`dui-shell min-vh-100${sidebar ? " dui-shell-sidebar d-lg-flex" : ""}`}>
-      {open && <div className={`offcanvas-backdrop fade show${sidebar ? " d-lg-none" : ""}`} onClick={close} />}
+      {/* A pointer convenience: keyboard and screen-reader users close the
+          drawer with Escape or its Close button, so the backdrop is hidden. */}
+      {open && (
+        <div
+          className={`offcanvas-backdrop fade show${sidebar ? " d-lg-none" : ""}`}
+          aria-hidden="true"
+          onClick={close}
+        />
+      )}
       <nav id="primary-nav" ref={navRef} className={navClass} aria-label="Primary" tabIndex={-1}>
         <div className={`offcanvas-header border-bottom py-2${sidebar ? " d-lg-none" : ""}`}>
           <span className="fw-bold">{brand}</span>

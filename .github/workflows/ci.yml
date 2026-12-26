@@ -27,6 +27,8 @@ jobs:
           cache: npm
       # --ignore-scripts skips `prepare` (a vite build); the build step below does it once.
       - run: npm ci --ignore-scripts
+      - name: Lint
+        run: npm run lint
       - name: Unit tests with coverage
         run: npm run test:coverage
       - run: npm run build
