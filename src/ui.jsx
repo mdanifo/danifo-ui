@@ -1,5 +1,8 @@
 import { Alert, Badge, Card, ProgressBar, Spinner, Table } from "react-bootstrap";
 
+// Set to something, zero and "" included: what `!= null` said, under eqeqeq.
+const given = (value) => value !== undefined && value !== null;
+
 /** Right-aligned monospace money. */
 export const num = "text-end font-monospace text-nowrap";
 
@@ -17,9 +20,9 @@ export function PageHeader({ eyebrow, title, lede, next, children, className = "
   return (
     <header className={`mb-4 ${className}`}>
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-      {title != null ? <h1 className="section-title display-5 fw-medium mt-2 mb-0">{title}</h1> : null}
-      {lede != null ? <p className="section-lede lead fst-italic mt-3 mb-0">{lede}</p> : null}
-      {next != null ? <p className="section-next small font-monospace text-body-secondary mt-3 mb-0">{next}</p> : null}
+      {given(title) ? <h1 className="section-title display-5 fw-medium mt-2 mb-0">{title}</h1> : null}
+      {given(lede) ? <p className="section-lede lead fst-italic mt-3 mb-0">{lede}</p> : null}
+      {given(next) ? <p className="section-next small font-monospace text-body-secondary mt-3 mb-0">{next}</p> : null}
       {children}
     </header>
   );
@@ -123,7 +126,7 @@ export function CenterState({ title, children, loading = false, error = false })
  * `goodWhen="up"` for income, balances and returns.
  */
 export function DeltaBadge({ pct, goodWhen = "down" }) {
-  if (pct == null) {
+  if (!given(pct)) {
     return <Badge bg="secondary-subtle" text="secondary-emphasis">new</Badge>;
   }
   // Past half a percent the rounded figure is at least 1 either way, so the

@@ -133,7 +133,7 @@ export function ComponentsPage() {
                 <td>{rate}</td>
                 <td className={num}>{usd(min)}</td>
                 <td className={num}>{usd(bal)}</td>
-                <td className={num}>{limit == null ? "—" : usd0(limit)}</td>
+                <td className={num}>{limit === null || limit === undefined ? "—" : usd0(limit)}</td>
                 <td className={num}>{usd(avail)}</td>
               </tr>
             ))}

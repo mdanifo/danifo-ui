@@ -17,7 +17,7 @@ pieces the apps had each written for themselves.
 Pin a release. The tarball attached to each GitHub Release is prebuilt:
 
 ```bash
-npm i https://github.com/mdanifo/danifo-ui/releases/download/v0.6.0/danifo-ui-0.6.0.tgz
+npm i https://github.com/mdanifo/danifo-ui/releases/download/v0.7.0/danifo-ui-0.7.0.tgz
 ```
 
 The git tag works too, but then `prepare` runs `vite build` on each install
@@ -25,7 +25,7 @@ of the app, with this repo's devDependencies along for the ride (Playwright
 alone is about 19 MB):
 
 ```bash
-npm i github:mdanifo/danifo-ui#v0.6.0
+npm i github:mdanifo/danifo-ui#v0.7.0
 ```
 
 Do not point an app at `#main`: a library change would then ship with the
@@ -58,13 +58,29 @@ initTheme(); // paints the stored choice, then follows the OS while it is "syste
 Bootstrap's dark mode keeps each theme colour as it is, which on the dark
 surface is under 4.5:1 for text in every accent the apps use. In dark mode the
 base switches `.text-*`, `.link-*`, the outline buttons and `--bs-<colour>`
-to Bootstrap's `$<colour>-text-emphasis-dark` (a 40% tint, 6 to 8:1), for
+to Bootstrap's `$<colour>-text-emphasis-dark` (a 40% tint), for
 primary, secondary, success, warning and danger. Fills keep the full colour:
 `--bs-<colour>-rgb`, `.bg-*`, `.text-bg-*` and the filled buttons, so white
 text on them stays legible. An app with its own dark accent sets
 `$primary-text-emphasis-dark` before the import, in place of overriding
 `--bs-primary` under `[data-bs-theme="dark"]`. `color-scheme` follows
 `data-bs-theme`, so date and time fields draw their icons for the theme.
+
+The tint is not enough for every brand colour: a dark one, such as an oxblood
+`#8c1d2f`, still comes out at 4.29:1. So the build checks each accent's dark
+tint against the lightest dark surface (`$body-tertiary-bg-dark`) and stops
+when it is under 4.5:1, with a message naming the variable to set:
+
+```
+@danifo/ui: dark-mode primary text (rgb(186, 119, 130)) is 4.29:1 on #232733,
+under 4.5:1 (WCAG AA). Set $primary-text-emphasis-dark to a lighter colour
+before importing the base.
+```
+
+Set a lighter `$<colour>-text-emphasis-dark` before the import (`#f08a9b` for
+that oxblood, 6.25:1). `$dui-dark-min-contrast` (default 4.5) and
+`$dui-dark-contrast-surface` change the bar, and `$dui-dark-contrast-check: false`
+turns the check off.
 
 ### Fonts
 
@@ -198,12 +214,13 @@ small chart under the figure, hidden from assistive tech.
 
 ```bash
 npm ci                 # Node 22.12 or later; CI runs 22 and 24
+npm run lint           # ESLint with the apps' rules (React, hooks, jsx-a11y); fails on any warning
 npm test               # unit and component tests (Vitest, jsdom, under StrictMode)
 npm run test:coverage  # the same, failing under 100% on src/
 npm run test:e2e       # Playwright against the demo, Chromium at 390px and 1280px (once: npx playwright install chromium)
 npm run demo           # the demo app at http://localhost:5173
 npm run build
-npm run check:scss     # the base theme compiles with the sass CLI, as an app imports it
+npm run check:scss     # the base theme compiles as an app imports it, and the dark-contrast check stops a failing accent
 npm run check:pack     # the package ships dist/ and scss/ and nothing from src/, demo/ or e2e/
 npm run check:consumer # the packed tarball imports and its SCSS compiles from a scratch app
 ```
@@ -228,7 +245,7 @@ does. A Playwright app's whole job is:
 
 ```yaml
 browser:
-  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.6.0
+  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.7.0
   with:
     working-directory: frontend
 ```
@@ -241,7 +258,7 @@ and installs the same one:
 
 ```yaml
 browser:
-  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.6.0
+  uses: mdanifo/danifo-ui/.github/workflows/browser-tests.yml@v0.7.0
   with:
     playwright-version: "1.64.1"
     python-version: "3.12"
