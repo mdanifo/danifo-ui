@@ -1,3 +1,6 @@
+@use "sass:color";
+@use "sass:math";
+
 // Accent colours for text and outlines on the dark surfaces.
 //
 // Bootstrap's dark mode redefines the subtle backgrounds, the emphasis text
@@ -6,7 +9,8 @@
 // below 4.5:1 for every accent the apps use: #2563eb and #1c7c54 3.6, danger
 // 3.1, success 4.1. In dark mode those take Bootstrap's own
 // `$<colour>-text-emphasis-dark` instead (a 40% tint, 6 to 8:1 on the dark
-// surfaces), which an app can set before the import like any other variable.
+// surfaces for Bootstrap's own colours), which an app can set before the
+// import like any other variable.
 //
 // `--bs-<colour>` follows, so an app's own `color: var(--bs-primary)` reads on
 // dark too. `--bs-<colour>-rgb` keeps the full colour: it is what fills use
@@ -20,6 +24,31 @@ $dui-dark-accents: (
   "warning": $warning-text-emphasis-dark,
   "danger": $danger-text-emphasis-dark,
 ) !default;
+
+// The 40% tint is not enough for every brand colour: a dark one (an oxblood
+// such as #8c1d2f) still comes out under 4.5:1. So the build checks each accent
+// against the lightest dark surface the shell draws on, and stops with the fix
+// rather than shipping text that fails WCAG AA.
+$dui-dark-contrast-surface: $body-tertiary-bg-dark !default;
+$dui-dark-min-contrast: 4.5 !default;
+$dui-dark-contrast-check: true !default;
+
+@if $dui-dark-contrast-check {
+  @each $name, $accent in $dui-dark-accents {
+    $ratio: contrast-ratio($dui-dark-contrast-surface, $accent);
+    @if $ratio < $dui-dark-min-contrast {
+      // Rounded channels so the message shows a hex colour, not percentages.
+      $shown: rgb(
+        math.round(color.channel($accent, "red", $space: rgb)),
+        math.round(color.channel($accent, "green", $space: rgb)),
+        math.round(color.channel($accent, "blue", $space: rgb))
+      );
+      @error "@danifo/ui: dark-mode #{$name} text (#{$shown}) is #{math.div(math.round($ratio * 100), 100)}:1 "
+        + "on #{$dui-dark-contrast-surface}, under #{$dui-dark-min-contrast}:1 (WCAG AA). "
+        + "Set $#{$name}-text-emphasis-dark to a lighter colour before importing the base.";
+    }
+  }
+}
 
 @include color-mode(dark) {
   @each $name, $accent in $dui-dark-accents {

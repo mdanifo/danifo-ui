@@ -34,7 +34,7 @@
     "demo": "vite --config vite.demo.config.js",
     "demo:build": "vite build --config vite.demo.config.js",
     "demo:preview": "vite preview --config vite.demo.config.js",
-    "check:scss": "echo '$primary: #1c7c54; @import \"base\"; @import \"fonts\";' | sass --stdin --load-path=scss --load-path=node_modules --quiet-deps --silence-deprecation=import --no-source-map > /dev/null",
+    "check:scss": "node scripts/check-scss.mjs",
     "check:pack": "node scripts/check-pack.mjs",
     "check:consumer": "node scripts/check-consumer.mjs"
   },
