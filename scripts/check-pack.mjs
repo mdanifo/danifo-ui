@@ -16,6 +16,7 @@ const required = [
   "scss/_charts.scss",
   "scss/_dark.scss",
   "scss/_fonts.scss",
+  "scss/_aliases.scss",
   "fonts/README.md",
   "fonts/OFL.txt",
   "fonts/dm-sans-normal-latin.woff2",

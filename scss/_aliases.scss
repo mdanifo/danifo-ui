@@ -1,0 +1,56 @@
+// Short alias tokens for an app's own CSS, imported after the base:
+//
+//   @import "@danifo/ui/scss/base";
+//   @import "@danifo/ui/scss/aliases";   // optional
+//
+// Several apps carried the same block of these by hand, with a dark-mode copy
+// of each colour picked to read on the dark surfaces. Here every colour comes
+// from a Bootstrap token instead, so the dark values are the ones the base
+// already sets and checks for contrast (see _dark.scss): one source, and an
+// app that changes $primary or $primary-text-emphasis-dark moves its aliases
+// with it. Tokens only one app uses (an accent hover shade, a meter track)
+// stay in that app.
+
+// Selected on every themed element, not only :root, so a var() here resolves
+// against that element's theme when a page nests one.
+:root,
+[data-bs-theme] {
+  --bg: var(--bs-body-bg);
+  --bg-elevated: var(--bs-secondary-bg);
+  --bg-soft: var(--bs-tertiary-bg);
+  --ink: var(--bs-body-color);
+  --ink-muted: var(--bs-secondary-color);
+  --line: var(--bs-border-color);
+
+  // In dark mode the base sets these three to the accent's text tint.
+  --accent: var(--bs-primary);
+  --warn: var(--bs-warning);
+  --danger: var(--bs-danger);
+
+  // A good outcome wears success, never a chart series colour (see _charts.scss):
+  // series 3 green is under 3:1 as text on white.
+  --good: var(--bs-success);
+
+  --radius: #{$border-radius};
+  --font: var(--bs-font-sans-serif);
+  --mono: var(--bs-font-monospace);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  --chart-surface: var(--dui-chart-surface);
+  --chart-grid: var(--dui-chart-grid);
+}
+
+:root,
+[data-bs-theme="light"] {
+  // Text on an accent fill.
+  --accent-contrast: #{color-contrast($primary)};
+  --danger-bg: color-mix(in srgb, var(--bs-danger) 8%, transparent);
+  --danger-line: color-mix(in srgb, var(--bs-danger) 28%, transparent);
+}
+
+[data-bs-theme="dark"] {
+  // Dark text on the light accent tint.
+  --accent-contrast: #{$body-bg-dark};
+  --danger-bg: color-mix(in srgb, var(--bs-danger) 12%, transparent);
+  --danger-line: color-mix(in srgb, var(--bs-danger) 30%, transparent);
+}

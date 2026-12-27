@@ -9,7 +9,8 @@ const options = {
   silenceDeprecations: ["import"],
   logger: { warn() {}, debug() {} },
 };
-const compile = (prelude) => compileString(`${prelude}\n@import "base";\n@import "fonts";`, options).css;
+const compile = (prelude, after = "") =>
+  compileString(`${prelude}\n@import "base";\n@import "fonts";\n${after}`, options).css;
 
 const cases = [
   ["an app's brand colour compiles with the fonts", "$primary: #1c7c54;", (css) => css.includes("@font-face")],
@@ -20,13 +21,16 @@ const cases = [
     (css) => css.includes("--bs-primary: #f08a9b")],
   ["the check can be switched off", "$primary: #8c1d2f; $dui-dark-contrast-check: false;", () => true],
   ["the threshold is the app's to raise", "$dui-dark-min-contrast: 7;", null, /under 7:1/],
+  ["the aliases follow the theme's tokens", "$primary: #8c1d2f; $primary-text-emphasis-dark: #f08a9b;",
+    (css) => css.includes("--accent: var(--bs-primary)") && css.includes("--accent-contrast: #fff")
+      && css.includes("--accent-contrast: #12141a"), null, '@import "aliases";'],
 ];
 
 let failed = 0;
-for (const [name, prelude, passes, throws] of cases) {
+for (const [name, prelude, passes, throws, after] of cases) {
   let ok;
   try {
-    const css = compile(prelude);
+    const css = compile(prelude, after);
     ok = !throws && passes(css);
   } catch (error) {
     ok = Boolean(throws) && throws.test(error.message);
