@@ -100,6 +100,27 @@ in italic. IBM Plex Mono comes in 500 and 600, and 600 also serves bold.
 The browser fetches a weight only when the page uses it. The files and their
 licence are described in `fonts/README.md`.
 
+### Short aliases
+
+An app whose CSS uses short names can import the aliases after the base
+instead of defining them itself:
+
+```scss
+@import "@danifo/ui/scss/base";
+@import "@danifo/ui/scss/aliases";
+```
+
+`--bg`, `--bg-elevated`, `--bg-soft`, `--ink`, `--ink-muted` and `--line`
+are the body, surface, text and border tokens. `--accent`, `--warn`,
+`--danger` and `--good` are primary, warning, danger and success, so in dark
+mode they are the same checked tints as `.text-*`; `--accent-contrast` is the
+text colour on an accent fill. `--danger-bg` and `--danger-line` are danger at
+low opacity, and `--radius`, `--font`, `--mono`, `--safe-bottom`,
+`--chart-surface` and `--chart-grid` round it out. Every one is a `var()` of a
+Bootstrap or chart token, so there is no dark-mode copy to keep: change
+`$primary` or `$primary-text-emphasis-dark` and the aliases follow. Tokens only
+one app uses stay in that app, set after the import.
+
 ### Charts
 
 The base defines six series colours per theme, `--dui-series-1` to
